@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BrokeP</title>
+    
+    <link href="https://unpkg.com/tabulator-tables@5.5.0/dist/css/tabulator.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/tabulator-tables@5.5.0/dist/js/tabulator.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <!-- ADD HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+
+    <!-- For now, paste that entire <style> block from the sandbox right here. 
+         Later, we will move it to static/css/style.css -->
+    <style>
+        /* ... paste the Light Theme CSS here ... */
+    </style>
+</head>
+<body>
+    <div class="app-shell" x-data="{ currentTab: 'client' }">
+        
+        <!-- Header -->
+        <header class="app-header">
+            <div class="app-title">BrokeP</div>
+            <div class="tab-row">
+                <!-- HTMX fetches the HTML, Alpine handles the active button styling -->
+                <button class="tab-btn" :class="{ 'tab-btn--active': currentTab === 'home' }" 
+                        @click="currentTab = 'home'" hx-get="/ui/home" hx-target="#content-area">Home</button>
+                        
+                <button class="tab-btn" :class="{ 'tab-btn--active': currentTab === 'entry' }" 
+                        @click="currentTab = 'entry'" hx-get="/ui/entry" hx-target="#content-area">Data Entry</button>
+                        
+                <button class="tab-btn" :class="{ 'tab-btn--active': currentTab === 'client' }" 
+                        @click="currentTab = 'client'" hx-get="/ui/reports?type=client" hx-target="#content-area">Client</button>
+                        
+                <button class="tab-btn" :class="{ 'tab-btn--active': currentTab === 'broker' }" 
+                        @click="currentTab = 'broker'" hx-get="/ui/reports?type=broker" hx-target="#content-area">Broker</button>
+            </div>
+            
+            <div class="filter-group" x-show="currentTab === 'client' || currentTab === 'broker'" style="display: none;">
+                <select class="header-select"><option value="August 2026">August 2026</option></select>
+                <select class="header-select" x-show="currentTab === 'client'"><option>GURMEET</option></select>
+                <select class="header-select" x-show="currentTab === 'broker'"><option>MEHUL</option></select>
+            </div>
+        </header>
+
+        <!-- THIS IS WHERE HTMX INJECTS THE VIEWS -->
+        <main id="content-area" class="app-main">
+            <!-- Auto-load the client tab on boot -->
+            <div hx-get="/ui/reports?type=client" hx-trigger="load"></div>
+        </main>
+    </div>
+</body>
+</html>
